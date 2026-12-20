@@ -4,7 +4,7 @@ import { MakerZIP } from '@electron-forge/maker-zip';
 import { MakerDeb } from '@electron-forge/maker-deb';
 import { MakerRpm } from '@electron-forge/maker-rpm';
 import { AutoUnpackNativesPlugin } from '@electron-forge/plugin-auto-unpack-natives';
-import { PublisherGithub } from '@electron-forge/publisher-github';
+import { PublisherGitHub } from '@electron-forge/publisher-github';
 import { WebpackPlugin } from '@electron-forge/plugin-webpack';
 import { FusesPlugin } from '@electron-forge/plugin-fuses';
 import { FuseV1Options, FuseVersion } from '@electron/fuses';
@@ -16,6 +16,11 @@ import generateAssets from './scripts/generateAssets.js';
 const config: ForgeConfig = {
   packagerConfig: {
     asar: true,
+    // App icon embedded in the executable (Windows .ico, macOS .icns; the
+    // extension is picked per platform). Without this the exe keeps Electron's
+    // default icon, which Windows then shows in the Start menu, taskbar,
+    // desktop shortcut and for associated .jl files (which use `<exe>,0`).
+    icon: './assets/icon',
     extraResource: [
       // Julia + the pre-instantiated Pluto depot, ends up at
       // <resources>/generated_assets (see GENERATED_ASSETS_PATH in src/paths.ts).
@@ -24,6 +29,11 @@ const config: ForgeConfig = {
       // <resources>/assets (see RESOURCES_PATH in src/paths.ts).
       './assets',
     ],
+    // Stage the package directly in out/ instead of in %TEMP% followed by a
+    // directory rename. @electron/packager 20 (Forge 8) renames with a bare
+    // fs.rename and no retry, which fails with EPERM on Windows when antivirus
+    // is still scanning the freshly copied ~600 MB sysimage.
+    tmpdir: false,
   },
   rebuildConfig: {},
   hooks: {
@@ -43,11 +53,13 @@ const config: ForgeConfig = {
         'https://github.com/JuliaPluto/PlutoDesktop/releases/latest/download',
     }),
     new MakerZIP({}, ['darwin']),
-    new MakerRpm({}),
-    new MakerDeb({}),
+    // Without an explicit icon the Linux installers fall back to the installer
+    // tool's default (Electron) icon.
+    new MakerRpm({ options: { icon: './assets/icon.png' } }),
+    new MakerDeb({ options: { icon: './assets/icon.png' } }),
   ],
   publishers: [
-    new PublisherGithub({
+    new PublisherGitHub({
       repository: {
         owner: 'JuliaPluto',
         name: 'PlutoDesktop',

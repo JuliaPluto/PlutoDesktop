@@ -6,8 +6,7 @@ import process from 'process';
 import { spawn } from 'node:child_process';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
-import unzip from 'extract-zip';
-import { execSync } from 'child_process';
+import { execFileSync, execSync } from 'child_process';
 
 
 
@@ -20,7 +19,7 @@ const generatedAssetsDir = path.join(projectRoot, 'generated_assets');
 
 
 // YOU CAN EDIT ME
-const JULIA_VERSION_PARTS = [1, 12, 6];
+const JULIA_VERSION_PARTS = [1, 13, 5];
 /// ☝️
 // Note: must be ≥ 1.11 — the bundled depot relies on relocatable precompile
 // caches (content hashes + @depot tags), which older Julia does not have.
@@ -349,8 +348,19 @@ const extractJulia = async () => {
   });
 
   if (platform === 'win32') {
-    // Windows: extract zip
-    await unzip(path.join(generatedAssetsDir, ZIP_NAME), { dir: generatedAssetsDir });
+    // Windows: extract the zip with the bsdtar that ships with Windows 10+.
+    // Use its absolute path: a Git-for-Windows GNU tar earlier on the PATH
+    // can't read zip files and misparses `C:` paths as remote hosts.
+    const systemTar = path.join(
+      process.env.SystemRoot ?? 'C:\\Windows',
+      'System32',
+      'tar.exe',
+    );
+    execFileSync(
+      systemTar,
+      ['-xf', path.join(generatedAssetsDir, ZIP_NAME), '-C', generatedAssetsDir],
+      { stdio: 'inherit' },
+    );
   } else if (platform === 'linux') {
     execSync(`tar -xzf "${path.join(generatedAssetsDir, ZIP_NAME)}" -C "${generatedAssetsDir}"`);
   } else if (platform === 'darwin') {
