@@ -57,6 +57,8 @@ export const showAboutDialog = async (): Promise<void> => {
         `Version: ${app.getVersion()}`,
         `Pluto version: ${getPlutoVersion()}`,
         `Julia version: ${getJuliaVersion()}`,
+        `Chromium version: ${process.versions.chrome}`,
+        `Node version: ${process.versions.node}`,
         `Updates: ${getUpdateStatusText()}`,
       ].join('\n'),
       buttons,

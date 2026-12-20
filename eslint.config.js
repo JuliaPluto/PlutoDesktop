@@ -1,7 +1,6 @@
 const js = require('@eslint/js');
 const tseslint = require('@typescript-eslint/eslint-plugin');
 const tsparser = require('@typescript-eslint/parser');
-const importPlugin = require('eslint-plugin-import');
 
 module.exports = [
   js.configs.recommended,
@@ -32,14 +31,10 @@ module.exports = [
     },
     plugins: {
       '@typescript-eslint': tseslint,
-      import: importPlugin,
     },
     rules: {
       ...tseslint.configs.recommended.rules,
       '@typescript-eslint/no-require-imports': 'off',
-      'import/no-unresolved': 'off',
-      'import/namespace': 'off',
-      'import/default': 'off',
     },
   },
   {
@@ -48,14 +43,6 @@ module.exports = [
     files: ['**/*.{ts,tsx}'],
     rules: {
       'no-undef': 'off',
-    },
-    settings: {
-      'import/resolver': {
-        typescript: {
-          alwaysTryTypes: true,
-        },
-        node: true,
-      },
     },
   },
   {
@@ -67,6 +54,9 @@ module.exports = [
       'old/**',
       'generated_assets/**',
       '.agent-browser/**',
+      // Agent worktrees: separate checkouts with their own eslint.config.js,
+      // which ESLint 10 would otherwise pick up.
+      '.claude/**',
     ],
   },
 ];

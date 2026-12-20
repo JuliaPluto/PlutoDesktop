@@ -51,11 +51,11 @@ export const getUpdateStatusText = (): string => {
     case 'disabled':
       return 'Automatic updates are disabled in this build';
     case 'checking':
-      return 'Checking for updates…';
+      return 'Checking for updates… Check again later';
     case 'up-to-date':
       return 'Up to date';
     case 'downloading':
-      return 'Downloading update…';
+      return 'Downloading update… Check again later';
     case 'ready':
       return 'Update downloaded, restart to install';
     case 'error':

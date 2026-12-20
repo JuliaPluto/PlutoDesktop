@@ -84,6 +84,20 @@ At runtime the server's `JULIA_DEPOT_PATH` is a stack (see `getServerDepotPath` 
 
 Notebook (worker) processes inherit this stack but launch with the **default** Julia sysimage — Malt starts them with just the Julia executable path, and Pluto passes no `--sysimage` flag. `PlutoRunner` (stdlib-only deps) precompiles into the user's depot on first notebook launch. So userland runs on plain Julia with the normal global depot, unaffected by the server's sysimage.
 
+## Updating npm dependencies
+
+None of the runtime `dependencies` (what ships inside the app) should have audit findings; check with `npm audit --omit=dev`. Everything else is build tooling.
+
+The `overrides` in `package.json` exist only to pull patched versions of vulnerable transitive dev dependencies. Each one is scoped to the package that pulls in the old version. Re-check them on every update and remove any that upstream has caught up with:
+
+- `tar` → 8.x: node-gyp (via `@electron/rebuild`) and `@mapbox/node-pre-gyp` (via the asset relocator loader).
+- `sockjs` → patched `websocket-driver` / `faye-websocket` / `uuid`: webpack-dev-server 5 still depends on sockjs, although it uses `ws` by default.
+- `fork-ts-checker-webpack-plugin` → `minimatch` 11, and `css-select` → `css-what` 8.1 (via html-webpack-plugin's error renderer).
+
+Known leftovers (as of December 2026): a moderate advisory in `glob` 7, pulled in by electron-winstaller, `@electron/asar` 3, rimraf 2 and the asset relocator loader. There is no patched glob 7, and glob 8+ breaks their API. It is build-time only.
+
+Blocked upgrades: TypeScript 7 (typescript-eslint supports TypeScript < 6.1 only; ts-loader 10 requires TypeScript 7), so TypeScript stays on 6.0 and ts-loader on 9.
+
 ## Making a release
 
 Releases are built and published by CI ([.github/workflows/release.yml](.github/workflows/release.yml)). Pushing a version tag triggers a Windows build that publishes a GitHub release — don't build installers by hand.
