@@ -54,7 +54,7 @@ export const isExtMatch = (file: string) =>
 /**
  * Find the first Pluto notebook path in a process argv array. Used to open a
  * notebook that was passed on the command line, e.g. when Windows launches us
- * to open a double-clicked `.jl` file (`"Pluto.jl Desktop.exe" "C:\path.jl"`).
+ * to open a double-clicked `.jl` file (`"PlutoDesktop.exe" "C:\path.jl"`).
  * Skips argv[0] (the executable) and any flags/switches.
  */
 export const firstNotebookPath = (argv: readonly string[]): string | null => {

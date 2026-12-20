@@ -24,6 +24,13 @@ declare const MAIN_WINDOW_PRELOAD_WEBPACK_ENTRY: string;
 // file associations. This is a no-op on normal launches and on non-Windows.
 handleSquirrelFileAssociations();
 
+// Whether this process runs the app. False for Squirrel install/update/
+// uninstall hook runs and for a second launch that hands off to the first
+// instance: those quit right away, and must not open a window or start Julia
+// on the way out. Squirrel kills a hook that takes longer than 15 seconds,
+// before it has updated the shortcuts.
+let isPrimaryInstance = false;
+
 // Handle creating/removing shortcuts on Windows when installing/uninstalling.
 if (require('electron-squirrel-startup')) {
   app.quit();
@@ -33,6 +40,8 @@ if (require('electron-squirrel-startup')) {
   // 'second-instance' event below, so this one can just quit.
   app.quit();
 } else {
+  isPrimaryInstance = true;
+
   // Check for new releases on GitHub (via update.electronjs.org), download them
   // in the background, and prompt the user to restart. No-op during development.
   initializeAutoUpdates();
@@ -111,6 +120,8 @@ const focusAnyWindow = (): void => {
 // initialization and is ready to create browser windows.
 // Some APIs can only be used after this event occurs.
 app.whenReady().then(async () => {
+  if (!isPrimaryInstance) return;
+
   // If we were launched to open a notebook (e.g. double-clicked .jl on Windows,
   // where the path arrives in argv), route the first window straight to it.
   const notebookArg = firstNotebookPath(process.argv);
