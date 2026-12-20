@@ -17,6 +17,13 @@ import fixSquirrelReleases from './scripts/fixSquirrelReleases.js';
 const config: ForgeConfig = {
   packagerConfig: {
     asar: true,
+    // PlutoDesktop.exe, not the default "Pluto.jl Desktop.exe": Squirrel's
+    // delta updates fail on any changed file with a space in its name
+    // (https://github.com/Squirrel/Squirrel.Windows/issues/1898), and the exe
+    // changes in every build. Renamed in 1.1.1-build002. Don't change it again:
+    // existing installs' shortcuts, .jl associations and taskbar pins point at
+    // the exe by name.
+    executableName: 'PlutoDesktop',
     // App icon embedded in the executable (Windows .ico, macOS .icns; the
     // extension is picked per platform). Without this the exe keeps Electron's
     // default icon, which Windows then shows in the Start menu, taskbar,
