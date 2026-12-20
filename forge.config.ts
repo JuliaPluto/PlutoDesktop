@@ -12,6 +12,7 @@ import { FuseV1Options, FuseVersion } from '@electron/fuses';
 import { mainConfig } from './webpack.main.config';
 import { rendererConfig } from './webpack.renderer.config';
 import generateAssets from './scripts/generateAssets.js';
+import fixSquirrelReleases from './scripts/fixSquirrelReleases.js';
 
 const config: ForgeConfig = {
   packagerConfig: {
@@ -38,6 +39,8 @@ const config: ForgeConfig = {
   rebuildConfig: {},
   hooks: {
     generateAssets: generateAssets,
+    // Rewrites RELEASES so delta updates work through update.electronjs.org.
+    postMake: fixSquirrelReleases,
   },
   makers: [
     new MakerSquirrel({
@@ -49,6 +52,9 @@ const config: ForgeConfig = {
       // Shown in Windows "Apps & features"; must be a URL, not a local path.
       iconUrl:
         'https://raw.githubusercontent.com/JuliaPluto/PlutoDesktop/main/assets/icon.ico',
+      // Diff against the latest release to also produce a -delta.nupkg. This
+      // needs the postMake hook (scripts/fixSquirrelReleases.js): without it,
+      // update.electronjs.org can't serve the multi-line RELEASES file.
       remoteReleases:
         'https://github.com/JuliaPluto/PlutoDesktop/releases/latest/download',
     }),
